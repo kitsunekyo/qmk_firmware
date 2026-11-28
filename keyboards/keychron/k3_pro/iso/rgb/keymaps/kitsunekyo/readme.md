@@ -43,10 +43,10 @@ On Windows: Pressing `KC_PSCR` (print screen) will change into a basic gaming la
 Depending on the currently active layer, a different rgb background color is used.
 
 - Windows: Blue
-- Gaming: Red
 - Mac: Green
+- DEV mode: Orange
 - L3: Orange
-- L4: Pink
+- FN: White
 
 ### Home Row Mods
 
@@ -72,7 +72,7 @@ The qmk firmware has to be built and then flashed manually.
 So compile first.
 
 ```bash
-qmk compile -kb keychron/k3_pro/iso/rgb -km kitsunekyo
+qmk compile -kb keychron/k3_pro/iso/rgb -km kitsunekyo -e ALLOW_WARNINGS=yes
 ```
 
 Then flash with QMK Toolbox
