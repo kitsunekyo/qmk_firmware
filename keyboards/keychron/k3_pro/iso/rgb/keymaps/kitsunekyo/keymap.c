@@ -137,7 +137,11 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
                 break;
             case MAC_DEV:
             case WIN_DEV:
-                rgb_matrix_set_color(i, RGB_PURPLE);
+                rgb_matrix_set_color(i, RGB_ORANGE);
+                break;
+            case MAC_FN:
+            case WIN_FN:
+                rgb_matrix_set_color(i, RGB_WHITE);
                 break;
             default:
                 rgb_matrix_set_color(i, RGB_ORANGE);
