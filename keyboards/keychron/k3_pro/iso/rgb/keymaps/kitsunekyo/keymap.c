@@ -24,18 +24,19 @@
  */
 #include "sendstring_german.h"
 
+/**
+ * MAC_BASE and WIN_BASE must stay at index 0 and 2, the keychron OS switch relies on it.
+ * The DEV layers sit below the FN layers, so that FN keeps working on the home row.
+ */
 enum layers {
     MAC_BASE,
-    MAC_FN,
+    MAC_DEV,
     WIN_BASE,
+    WIN_DEV,
+    MAC_FN,
     WIN_FN,
-    /**
-     * dont move layers above, as the keychron OS switch relies on the index
-     */
     MAC_L3,
     WIN_L3,
-    UTIL_L4,
-    GAMING,
 };
 
 /**
@@ -119,6 +120,12 @@ bool caps_word_press_user(uint16_t keycode) {
     }
 }
 
+// switch DEV layers off when the OS switch changes, so they don't carry over to the other OS
+layer_state_t default_layer_state_set_user(layer_state_t state) {
+    layer_clear();
+    return state;
+}
+
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     for (uint8_t i = led_min; i < led_max; i++) {
         switch(get_highest_layer(layer_state|default_layer_state)) {
@@ -128,11 +135,9 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
             case MAC_BASE:
                 rgb_matrix_set_color(i, RGB_SPRINGGREEN);
                 break;
-            case GAMING:
-                rgb_matrix_set_color(i, RGB_RED);
-                break;
-            case UTIL_L4:
-                rgb_matrix_set_color(i, RGB_PINK);
+            case MAC_DEV:
+            case WIN_DEV:
+                rgb_matrix_set_color(i, RGB_PURPLE);
                 break;
             default:
                 rgb_matrix_set_color(i, RGB_ORANGE);
@@ -144,25 +149,35 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 //    ┌────────────┬────────┬────────┬────────┬────────┬─────────┬─────────┬────────┬────────┬────────┬────────┬────────────┬───────────────┬────────────┬──────┬─────────┐
-//    │    esc     │  bRID  │  bRIU  │  mCTL  │  lPAD  │ RGB_VAD │ RGB_VAI │  mprv  │  mply  │  mnxt  │  mute  │    vold    │     volu      │ TG(GAMING) │ del  │ RGB_MOD │
+//    │    esc     │  bRID  │  bRIU  │  mCTL  │  lPAD  │ RGB_VAD │ RGB_VAI │  mprv  │  mply  │  mnxt  │  mute  │    vold    │     volu      │ TG(*_DEV)  │ del  │ RGB_MOD │
 //    ├────────────┼────────┼────────┼────────┼────────┼─────────┼─────────┼────────┼────────┼────────┼────────┼────────────┼───────────────┼────────────┴──────┼─────────┤
 //    │     `      │   1    │   2    │   3    │   4    │    5    │    6    │   7    │   8    │   9    │   0    │     -      │       =       │       bspc        │  pgup   │
 //    ├────────────┼────────┼────────┼────────┼────────┼─────────┼─────────┼────────┼────────┼────────┼────────┼────────────┼───────────────┼───────────────────┼─────────┤
 //    │    tab     │   q    │   w    │   e    │   r    │    t    │    y    │   u    │   i    │   o    │   p    │     [      │       ]       │        ent        │  pgdn   │
 //    ├────────────┼────────┼────────┼────────┼────────┼─────────┼─────────┼────────┼────────┼────────┼────────┼────────────┼───────────────┼───────────────────┼─────────┤
-//    │ MO(MAC_L3) │ HOME_A │ HOME_S │ HOME_D │ HOME_F │    g    │    h    │ HOME_J │ HOME_K │ HOME_L │ HOME_O │     '      │ LT(MAC_L3, \) │                   │  home   │
+//    │    caps    │   a    │   s    │   d    │   f    │    g    │    h    │   j    │   k    │   l    │   ;    │     '      │       \       │                   │  home   │
 //    ├────────────┼────────┼────────┼────────┼────────┼─────────┼─────────┼────────┼────────┼────────┼────────┼────────────┼───────────────┴────────────┬──────┼─────────┤
 //    │    lsft    │  iso\  │   z    │   x    │   c    │    v    │    b    │   n    │   m    │   ,    │   .    │     /      │            rsft            │  up  │   end   │
 //    ├────────────┼────────┼────────┼────────┼────────┴─────────┴─────────┴────────┴────────┼────────┼────────┼────────────┼───────────────┬────────────┼──────┼─────────┤
-//    │    lctl    │  lalt  │  lgui  │        │               LT(UTIL_L4, spc)               │        │  rgui  │ MO(MAC_FN) │     rctl      │    left    │ down │  rght   │
+//    │    lctl    │  lalt  │  lgui  │        │                     spc                      │        │  rgui  │ MO(MAC_FN) │     rctl      │    left    │ down │  rght   │
 //    └────────────┴────────┴────────┘        └──────────────────────────────────────────────┘        └────────┴────────────┴───────────────┴────────────┴──────┴─────────┘
 [MAC_BASE] = LAYOUT_iso_85(
-  KC_ESC     , KC_BRID , KC_BRIU , KC_MCTL , KC_LPAD , RGB_VAD , RGB_VAI , KC_MPRV , KC_MPLY , KC_MNXT , KC_MUTE , KC_VOLD    , KC_VOLU             , TG(GAMING) , KC_DEL  , RGB_MOD,
+  KC_ESC     , KC_BRID , KC_BRIU , KC_MCTL , KC_LPAD , RGB_VAD , RGB_VAI , KC_MPRV , KC_MPLY , KC_MNXT , KC_MUTE , KC_VOLD    , KC_VOLU             , TG(MAC_DEV) , KC_DEL  , RGB_MOD,
   KC_GRV     , KC_1    , KC_2    , KC_3    , KC_4    , KC_5    , KC_6    , KC_7    , KC_8    , KC_9    , KC_0    , KC_MINS    , KC_EQL              ,              KC_BSPC , KC_PGUP,
   KC_TAB     , KC_Q    , KC_W    , KC_E    , KC_R    , KC_T    , KC_Y    , KC_U    , KC_I    , KC_O    , KC_P    , KC_LBRC    , KC_RBRC             ,               KC_ENT , KC_PGDN,
-  MO(MAC_L3) , HOME_A  , HOME_S  , HOME_D  , HOME_F  , KC_G    , KC_H    , HOME_J  , HOME_K  , HOME_L  , HOME_O  , KC_QUOT    , LT(MAC_L3, KC_BSLS) ,                        KC_HOME,
+  KC_CAPS    , KC_A    , KC_S    , KC_D    , KC_F    , KC_G    , KC_H    , KC_J    , KC_K    , KC_L    , KC_SCLN   , KC_QUOT    , KC_BSLS             ,                        KC_HOME,
   KC_LSFT    , KC_NUBS , KC_Z    , KC_X    , KC_C    , KC_V    , KC_B    , KC_N    , KC_M    , KC_COMM , KC_DOT  , KC_SLSH    ,                          KC_RSFT , KC_UP   , KC_END ,
-  KC_LCTL    , KC_LALT , KC_LGUI ,                         LT(UTIL_L4, KC_SPC)               ,           KC_RGUI , MO(MAC_FN) , KC_RCTL             , KC_LEFT    , KC_DOWN , KC_RGHT
+  KC_LCTL    , KC_LALT , KC_LGUI ,                         KC_SPC                            ,           KC_RGUI , MO(MAC_FN) , KC_RCTL             , KC_LEFT    , KC_DOWN , KC_RGHT
+),
+
+// toggled with PrtSc: home row mods, and L3 on caps and #
+[MAC_DEV] = LAYOUT_iso_85(
+  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______,
+  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______,
+  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______,
+  MO(MAC_L3) , HOME_A  , HOME_S  , HOME_D  , HOME_F  , _______ , _______ , HOME_J  , HOME_K  , HOME_L  , HOME_O  , _______ , LT(MAC_L3, KC_BSLS) , _______,
+  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______,
+  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______
 ),
 
 //    ┌─────────┬──────────┬─────────┬─────────┬─────────┬─────────┬─────────┬─────────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────────┐
@@ -210,25 +225,35 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 ),
 
 //    ┌────────────┬────────┬────────┬────────┬────────┬────┬────┬────────┬────────┬────────┬────────┬────────────┬───────────────┬────────────┬──────┬─────────┐
-//    │    esc     │   f1   │   f2   │   f3   │   f4   │ f5 │ f6 │   f7   │   f8   │   f9   │  f10   │    f11     │      f12      │ TG(GAMING) │ del  │ RGB_MOD │
+//    │    esc     │   f1   │   f2   │   f3   │   f4   │ f5 │ f6 │   f7   │   f8   │   f9   │  f10   │    f11     │      f12      │ TG(*_DEV)  │ del  │ RGB_MOD │
 //    ├────────────┼────────┼────────┼────────┼────────┼────┼────┼────────┼────────┼────────┼────────┼────────────┼───────────────┼────────────┴──────┼─────────┤
 //    │     `      │   1    │   2    │   3    │   4    │ 5  │ 6  │   7    │   8    │   9    │   0    │     -      │       =       │       bspc        │  pgup   │
 //    ├────────────┼────────┼────────┼────────┼────────┼────┼────┼────────┼────────┼────────┼────────┼────────────┼───────────────┼───────────────────┼─────────┤
 //    │    tab     │   q    │   w    │   e    │   r    │ t  │ y  │   u    │   i    │   o    │   p    │     [      │       ]       │        ent        │  pgdn   │
 //    ├────────────┼────────┼────────┼────────┼────────┼────┼────┼────────┼────────┼────────┼────────┼────────────┼───────────────┼───────────────────┼─────────┤
-//    │ MO(WIN_L3) │ HOME_A │ HOME_S │ HOME_D │ HOME_F │ g  │ h  │ HOME_J │ HOME_K │ HOME_L │ HOME_O │     '      │ LT(WIN_L3, \) │                   │  home   │
+//    │    caps    │   a    │   s    │   d    │   f    │ g  │ h  │   j    │   k    │   l    │   ;    │     '      │       \       │                   │  home   │
 //    ├────────────┼────────┼────────┼────────┼────────┼────┼────┼────────┼────────┼────────┼────────┼────────────┼───────────────┴────────────┬──────┼─────────┤
 //    │    lsft    │  iso\  │   z    │   x    │   c    │ v  │ b  │   n    │   m    │   ,    │   .    │     /      │            rsft            │  up  │   end   │
 //    ├────────────┼────────┼────────┼────────┼────────┴────┴────┴────────┴────────┼────────┼────────┼────────────┼───────────────┬────────────┼──────┼─────────┤
-//    │    lctl    │  lgui  │  lalt  │        │          LT(UTIL_L4, spc)          │        │  ralt  │ MO(WIN_FN) │     rctl      │    left    │ down │  rght   │
+//    │    lctl    │  lgui  │  lalt  │        │                spc                 │        │  ralt  │ MO(WIN_FN) │     rctl      │    left    │ down │  rght   │
 //    └────────────┴────────┴────────┘        └────────────────────────────────────┘        └────────┴────────────┴───────────────┴────────────┴──────┴─────────┘
 [WIN_BASE] = LAYOUT_iso_85(
-  KC_ESC     , KC_F1   , KC_F2   , KC_F3  , KC_F4  , KC_F5 , KC_F6 , KC_F7  , KC_F8  , KC_F9   , KC_F10  , KC_F11     , KC_F12              , TG(GAMING) , KC_DEL  , RGB_MOD,
+  KC_ESC     , KC_F1   , KC_F2   , KC_F3  , KC_F4  , KC_F5 , KC_F6 , KC_F7  , KC_F8  , KC_F9   , KC_F10  , KC_F11     , KC_F12              , TG(WIN_DEV) , KC_DEL  , RGB_MOD,
   KC_GRV     , KC_1    , KC_2    , KC_3   , KC_4   , KC_5  , KC_6  , KC_7   , KC_8   , KC_9    , KC_0    , KC_MINS    , KC_EQL              ,              KC_BSPC , KC_PGUP,
   KC_TAB     , KC_Q    , KC_W    , KC_E   , KC_R   , KC_T  , KC_Y  , KC_U   , KC_I   , KC_O    , KC_P    , KC_LBRC    , KC_RBRC             ,               KC_ENT , KC_PGDN,
-  MO(WIN_L3) , HOME_A  , HOME_S  , HOME_D , HOME_F , KC_G  , KC_H  , HOME_J , HOME_K , HOME_L  , HOME_O  , KC_QUOT    , LT(WIN_L3, KC_BSLS) ,                        KC_HOME,
+  KC_CAPS    , KC_A    , KC_S    , KC_D   , KC_F   , KC_G  , KC_H  , KC_J   , KC_K   , KC_L    , KC_SCLN   , KC_QUOT    , KC_BSLS             ,                        KC_HOME,
   KC_LSFT    , KC_NUBS , KC_Z    , KC_X   , KC_C   , KC_V  , KC_B  , KC_N   , KC_M   , KC_COMM , KC_DOT  , KC_SLSH    ,                          KC_RSFT , KC_UP   , KC_END ,
-  KC_LCTL    , KC_LGUI , KC_LALT ,                    LT(UTIL_L4, KC_SPC)            ,           KC_RALT , MO(WIN_FN) , KC_RCTL             , KC_LEFT    , KC_DOWN , KC_RGHT
+  KC_LCTL    , KC_LGUI , KC_LALT ,                    KC_SPC                         ,           KC_RALT , MO(WIN_FN) , KC_RCTL             , KC_LEFT    , KC_DOWN , KC_RGHT
+),
+
+// toggled with PrtSc: home row mods, and L3 on caps and #
+[WIN_DEV] = LAYOUT_iso_85(
+  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______,
+  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______,
+  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______,
+  MO(WIN_L3) , HOME_A  , HOME_S  , HOME_D  , HOME_F  , _______ , _______ , HOME_J  , HOME_K  , HOME_L  , HOME_O  , _______ , LT(WIN_L3, KC_BSLS) , _______,
+  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______,
+  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______
 ),
 
 //    ┌─────────┬──────────┬─────────┬─────────┬─────────┬─────────┬─────────┬─────────┬──────┬──────┬──────┬──────┬──────┬─────┬─────┬─────────┐
@@ -273,50 +298,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   _______ , DE_BSLS , DE_SLSH , DE_LCBR , DE_RCBR , DE_ASTR , DE_QUES , DE_LPRN , DE_RPRN , DE_SCLN , DE_COLN , DE_AT   , _______ ,                     _______,
   _______ , _______ , DE_HASH , DE_DLR  , DE_PIPE , DE_TILD , C_GRV   , DE_PLUS , DE_PERC , DE_DQUO , DE_QUOT , _______ ,           _______ , _______ , _______,
   _______ , _______ , _______ ,                               _______                     ,           _______ , _______ , _______ , _______ , _______ , _______
-),
-
-//    ┌─────┬─────┬─────┬─────┬─────┬─────┬──────┬──────┬─────┬──────┬─────┬─────┬─────┬─────┬─────┬─────┐
-//    │     │     │     │     │     │     │      │      │     │      │     │     │     │     │     │     │
-//    ├─────┼─────┼─────┼─────┼─────┼─────┼──────┼──────┼─────┼──────┼─────┼─────┼─────┼─────┴─────┼─────┤
-//    │     │     │     │     │     │     │      │      │     │      │     │     │     │           │     │
-//    ├─────┼─────┼─────┼─────┼─────┼─────┼──────┼──────┼─────┼──────┼─────┼─────┼─────┼───────────┼─────┤
-//    │     │     │  7  │  8  │  9  │     │      │      │     │      │     │     │     │           │     │
-//    ├─────┼─────┼─────┼─────┼─────┼─────┼──────┼──────┼─────┼──────┼─────┼─────┼─────┼───────────┼─────┤
-//    │     │     │  4  │  5  │  6  │     │ left │ down │ up  │ rght │     │     │     │           │     │
-//    ├─────┼─────┼─────┼─────┼─────┼─────┼──────┼──────┼─────┼──────┼─────┼─────┼─────┴─────┬─────┼─────┤
-//    │     │     │     │  1  │  2  │  3  │  0   │      │     │      │     │     │           │     │     │
-//    ├─────┼─────┼─────┼─────┼─────┴─────┴──────┴──────┴─────┼──────┼─────┼─────┼─────┬─────┼─────┼─────┤
-//    │     │     │     │     │                               │      │     │     │     │     │     │     │
-//    └─────┴─────┴─────┘     └───────────────────────────────┘      └─────┴─────┴─────┴─────┴─────┴─────┘
-[UTIL_L4] = LAYOUT_iso_85(
-  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______  , _______ , _______ , _______ , _______ , _______ , _______,
-  _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______ , _______  , _______ , _______ , _______ ,           _______ , _______,
-  _______ , _______ , KC_7    , KC_8    , KC_9    , _______ , _______ , _______ , _______ , _______  , _______ , _______ , _______ ,           _______ , _______,
-  _______ , _______ , KC_4    , KC_5    , KC_6    , _______ , KC_LEFT , KC_DOWN , KC_UP   , KC_RIGHT , _______ , _______ , _______ ,                     _______,
-  _______ , _______ , _______ , KC_1    , KC_2    , KC_3    , KC_0    , _______ , _______ , _______  , _______ , _______ ,           _______ , _______ , _______,
-  _______ , _______ , _______ ,                               _______                     ,            _______ , _______ , _______ , _______ , _______ , _______
-),
-
-//    ┌──────┬──────┬──────┬────┬────┬────┬────┬────┬────┬────┬──────┬─────┬──────┬────────────┬──────┬─────────┐
-//    │ esc  │  f1  │  f2  │ f3 │ f4 │ f5 │ f6 │ f7 │ f8 │ f9 │ f10  │ f11 │ f12  │ TG(GAMING) │ del  │ RGB_MOD │
-//    ├──────┼──────┼──────┼────┼────┼────┼────┼────┼────┼────┼──────┼─────┼──────┼────────────┴──────┼─────────┤
-//    │  `   │  1   │  2   │ 3  │ 4  │ 5  │ 6  │ 7  │ 8  │ 9  │  0   │  -  │  =   │       bspc        │  pgup   │
-//    ├──────┼──────┼──────┼────┼────┼────┼────┼────┼────┼────┼──────┼─────┼──────┼───────────────────┼─────────┤
-//    │ tab  │  q   │  w   │ e  │ r  │ t  │ y  │ u  │ i  │ o  │  p   │  [  │  ]   │        ent        │  pgdn   │
-//    ├──────┼──────┼──────┼────┼────┼────┼────┼────┼────┼────┼──────┼─────┼──────┼───────────────────┼─────────┤
-//    │ caps │  a   │  s   │ d  │ f  │ g  │ h  │ j  │ k  │ l  │  ;   │  '  │  \   │                   │  home   │
-//    ├──────┼──────┼──────┼────┼────┼────┼────┼────┼────┼────┼──────┼─────┼──────┴────────────┬──────┼─────────┤
-//    │ lsft │ iso\ │  z   │ x  │ c  │ v  │ b  │ n  │ m  │ ,  │  .   │  /  │       rsft        │  up  │   end   │
-//    ├──────┼──────┼──────┼────┼────┴────┴────┴────┴────┼────┼──────┼─────┼──────┬────────────┼──────┼─────────┤
-//    │ lctl │ lgui │ lalt │    │          spc           │    │ ralt │     │ rctl │    left    │ down │  rght   │
-//    └──────┴──────┴──────┘    └────────────────────────┘    └──────┴─────┴──────┴────────────┴──────┴─────────┘
-[GAMING] = LAYOUT_iso_85(
-  KC_ESC  , KC_F1   , KC_F2   , KC_F3 , KC_F4 , KC_F5 , KC_F6 , KC_F7 , KC_F8 , KC_F9   , KC_F10  , KC_F11  , KC_F12  , TG(GAMING) , KC_DEL  , RGB_MOD,
-  KC_GRV  , KC_1    , KC_2    , KC_3  , KC_4  , KC_5  , KC_6  , KC_7  , KC_8  , KC_9    , KC_0    , KC_MINS , KC_EQL  ,              KC_BSPC , KC_PGUP,
-  KC_TAB  , KC_Q    , KC_W    , KC_E  , KC_R  , KC_T  , KC_Y  , KC_U  , KC_I  , KC_O    , KC_P    , KC_LBRC , KC_RBRC ,               KC_ENT , KC_PGDN,
-  KC_CAPS , KC_A    , KC_S    , KC_D  , KC_F  , KC_G  , KC_H  , KC_J  , KC_K  , KC_L    , KC_SCLN , KC_QUOT , KC_BSLS ,                        KC_HOME,
-  KC_LSFT , KC_NUBS , KC_Z    , KC_X  , KC_C  , KC_V  , KC_B  , KC_N  , KC_M  , KC_COMM , KC_DOT  , KC_SLSH ,              KC_RSFT , KC_UP   , KC_END ,
-  KC_LCTL , KC_LGUI , KC_LALT ,                        KC_SPC                 ,           KC_RALT , _______ , KC_RCTL , KC_LEFT    , KC_DOWN , KC_RGHT
 )
 };
 
